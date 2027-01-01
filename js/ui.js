@@ -218,24 +218,101 @@ function drawMenu(){
  if(rec.runs)ct('战绩: '+rec.runs+' 局 · 胜'+(rec.wins||0)+' · 最佳波次 '+(rec.bestWave||1)+' · 击杀纪录 '+(rec.bestKills||0),W/2,462,14,'#8f89b0');
  ct('© 洲李子 · 版权所有',W/2,566,12,'#5b5470');
 }
+const UNLK={runs:'累计局数',wins:'胜场数',bestWave:'最佳波次',bestKills:'单局击杀',totalKills:'累计击杀',bestDiff:'最高难度获胜'};
+function wrapTxt(s,n){const a=[];for(let i=0;i<s.length;i+=n)a.push(s.slice(i,i+n));return a;}
+function deltaTxt(v,base){
+ const d=v-base;
+ if(!d)return{t:'—',c:'#8f89b0'};
+ return{t:(d>0?'+':'')+d,c:d>0?'#69f0ae':'#ff8a65'};
+}
 function drawCharSelect(){
  CX.fillStyle='#17141f';CX.fillRect(0,0,W,H);
- ct('选择你的土豆',W/2,34,26,'#ffd54a');
+ drawStars();
+ const t=performance.now()/1000;
+ const unCount=CHARS.filter((_,i)=>isUnlocked(i)).length;
+ ct('选择你的土豆',W/2,28,24,'#ffd54a');
+ ct('已解锁 '+unCount+' / '+CHARS.length+' · ←→↑↓ 移动 · Enter 出击',W/2,48,11,'#8f89b0');
+ const base=CHARS[0];
  CHARS.forEach((c,i)=>{
-  const x=6+(i%6)*158,y=52+Math.floor(i/6)*176,w=150,h=162;
-  const un=isUnlocked(i);
-  CX.fillStyle='#262239';CX.fillRect(x,y,w,h);
-  CX.strokeStyle=un?'#5b54a0':'#3a3550';CX.strokeRect(x+.5,y+.5,w-1,h-1);
-  ct(c.emoji,x+w/2,y+44,32);
-  ct(c.name,x+w/2,y+74,14,'#ffd54a');
-  ct(c.desc,x+w/2,y+96,10,'#c9c4e8');
-  ct('生命'+c.hp+' 移速'+c.spd,x+w/2,y+114,10,'#8f89b0');
-  if(un){
-   btn('char'+i,x+25,y+h-34,100,26,'选择');
-  }else{
-   CX.fillStyle='rgba(12,10,20,.78)';CX.fillRect(x+1,y+1,w-2,h-2);
-   ct('🔒',x+w/2,y+60,26);
-   ct(c.utxt,x+w/2,y+100,11,'#ffd54a');
-  }
+  const x=12+(i%6)*105,y=64+Math.floor(i/6)*138,w=100,h=132;
+  const un=isUnlocked(i),sel=G.charIdx===i;
+  const hovT=G.mx!==undefined&&G.mx>=x&&G.mx<=x+w&&G.my>=y&&G.my<=y+h;
+  rrect(x,y+3,w,h,10);CX.fillStyle='rgba(0,0,0,.4)';CX.fill();
+  rrect(x,y,w,h,10);
+  const gr=CX.createLinearGradient(0,y,0,y+h);
+  gr.addColorStop(0,sel?'#3a3560':(hovT&&un?'#312c50':'#262239'));gr.addColorStop(1,'#1c1930');
+  CX.fillStyle=gr;CX.fill();
+  if(sel){CX.strokeStyle='#ffd54a';CX.lineWidth=2;rrect(x+1,y+1,w-2,h-2,9);CX.stroke();CX.lineWidth=1;}
+  else if(hovT&&un){CX.strokeStyle='#8f89b0';rrect(x+1,y+1,w-2,h-2,9);CX.stroke();}
+  else{CX.strokeStyle='#3a3550';CX.strokeRect(x+.5,y+.5,w-1,h-1);}
+  const bob=sel?Math.sin(t*5)*3:0;
+  ct(c.emoji,x+w/2,y+46+bob,30);
+  ct(c.name,x+w/2,y+74,12,'#ffd54a');
+  ct('❤'+c.hp+' ⚡'+c.spd,x+w/2,y+94,9.5,'#8f89b0');
+  if(!un){
+   CX.fillStyle='rgba(12,10,20,.78)';rrect(x+1,y+1,w-2,h-2,9);CX.fill();
+   ct('🔒',x+w/2,y+56,24);
+   ct(c.utxt,x+w/2,y+92,9.5,'#ffd54a');
+   const k=c.unlock.k,rc=REC.load();
+   let cur=rc[k]||0;const v=c.unlock.v;
+   if(k==='bestDiff')cur=Math.max(0,(rc.bestDiff===undefined?-1:rc.bestDiff)+1);
+   const fw=Math.max(4,(w-24)*Math.min(1,cur/v));
+   rrect(x+12,y+106,w-24,8,4);CX.fillStyle='rgba(0,0,0,.6)';CX.fill();
+   rrect(x+12,y+106,fw,8,4);CX.fillStyle='#ffd54a';CX.fill();
+   ct(Math.min(cur,v)+'/'+v,x+w/2,y+126,9,'#8f89b0');
+  }else addBtn('char'+i,x,y,w,h);
  });
+ ct('💡 解锁条件绑定战绩：局数 / 胜场 / 波次 / 击杀 / 难度',330,506,11,'#5b5470');
+ ct('© 洲李子 · 版权所有',W/2,566,12,'#5b5470');
+ const c=CHARS[clamp(G.charIdx||0,0,CHARS.length-1)],un=isUnlocked(G.charIdx||0);
+ const px=646,py=64,pw=302,ph=450;
+ rrect(px,py,pw,ph,12);CX.fillStyle='rgba(24,20,40,.92)';CX.fill();
+ CX.strokeStyle='#4a4468';CX.strokeRect(px+.5,py+.5,pw-1,ph-1);
+ const pg=CX.createRadialGradient(px+pw/2,py+44,6,px+pw/2,py+44,44);
+ pg.addColorStop(0,'#4a4468');pg.addColorStop(1,'#221f36');
+ CX.fillStyle=pg;CX.beginPath();CX.arc(px+pw/2,py+44,40,0,TAU);CX.fill();
+ CX.strokeStyle=un?'#ffd54a':'#3a3550';CX.lineWidth=2;CX.beginPath();CX.arc(px+pw/2,py+44,40,0,TAU);CX.stroke();CX.lineWidth=1;
+ ct(c.emoji,px+pw/2,py+58+Math.sin(t*4)*2,40);
+ ct(c.name,px+pw/2,py+104,17,'#ffd54a');
+ wrapTxt(c.desc,20).forEach((ln,j)=>ct(ln,px+pw/2,py+124+j*14,11,'#c9c4e8'));
+ const rows=[['❤ 生命',c.hp,base.hp],['⚡ 移速',c.spd,base.spd],['🗡 伤害',c.dmg,base.dmg],['⏱ 攻速',c.as,base.as],['🏹 射程',c.rng,base.rng],['💥 暴击',c.crit,base.crit],['🍀 幸运',c.luck,base.luck]];
+ rows.forEach((r2,j)=>{
+  const yy=py+196+j*19;
+  CX.fillStyle='#c9c4e8';CX.font='11px sans-serif';CX.textAlign='left';CX.fillText(r2[0],px+18,yy);
+  const d=deltaTxt(r2[1],r2[2]);
+  CX.textAlign='right';CX.fillStyle=d.c;CX.fillText(r2[1]+'  ('+d.t+')',px+pw-18,yy);
+  CX.textAlign='left';
+  CX.strokeStyle='rgba(255,255,255,.06)';CX.beginPath();CX.moveTo(px+14,yy+5);CX.lineTo(px+pw-14,yy+5);CX.stroke();
+ });
+ const wp=WEAPONS[c.start];
+ rrect(px+14,py+342,pw-28,28,8);CX.fillStyle='rgba(0,0,0,.45)';CX.fill();
+ CX.fillStyle='#fff';CX.font='11px sans-serif';CX.textAlign='center';
+ CX.fillText('初始武器 '+wp.emoji+' '+wp.name+' · '+wp.desc,px+pw/2,py+360);
+ CX.textAlign='left';
+ const tr=[];
+ if(c.armor)tr.push('🛡减伤'+c.armor+'%');
+ if(c.thorns)tr.push('🌵蒺棘'+c.thorns);
+ if(c.leech)tr.push('🧛击杀回血'+c.leech);
+ if(c.knock)tr.push('🧊击退x'+c.knock);
+ if(c.dodgeB)tr.push('💨闪避+'+Math.round(c.dodgeB*100)+'%');
+ if(c.xpBonus)tr.push('📗经验+'+Math.round(c.xpBonus*100)+'%');
+ if(c.bomb)tr.push('💣爆炸'+Math.round(c.bomb*100)+'%');
+ if(c.matB)tr.push('💰材料+'+Math.round((c.matB-1)*100)+'%');
+ if(c.mat)tr.push('💰开局材料'+c.mat);
+ if(tr.length)ct(tr.join('  '),px+pw/2,py+388,10,'#aed581');
+ if(un){
+  CX.globalAlpha=.7+.3*Math.sin(t*4);
+  ct('按 Enter 出击 ▶',px+pw/2,py+424,16,'#69f0ae');
+  CX.globalAlpha=1;
+ }else{
+  ct('🔒 '+c.utxt,px+pw/2,py+416,11,'#ffd54a');
+  const k=c.unlock.k,rc=REC.load();
+  let cur=rc[k]||0;const v=c.unlock.v;
+  if(k==='bestDiff')cur=Math.max(0,(rc.bestDiff===undefined?-1:rc.bestDiff)+1);
+  const fw=Math.max(6,(pw-60)*Math.min(1,cur/v));
+  rrect(px+30,py+426,pw-60,10,5);CX.fillStyle='rgba(0,0,0,.6)';CX.fill();
+  rrect(px+30,py+426,fw,10,5);CX.fillStyle='#ffd54a';CX.fill();
+  ct(UNLK[k]+'：'+Math.min(cur,v)+' / '+v,px+pw/2,py+448,10,'#8f89b0');
+ }
 }
+

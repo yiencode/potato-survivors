@@ -17,6 +17,15 @@ addEventListener('keydown',e=>{
  else if((G.mode==='mode'||G.mode==='board'||G.mode==='diff'||G.mode==='codex')&&k==='escape')G.mode=G.mode==='diff'?'mode':'menu';
  else if(G.mode==='codex'&&k==='arrowleft')CODEX.page=Math.max(0,CODEX.page-1);
  else if(G.mode==='codex'&&k==='arrowright')CODEX.page=Math.min(codexPages()-1,CODEX.page+1);
+ else if(G.mode==='char'){
+  const col=(G.charIdx||0)%6,row=Math.floor((G.charIdx||0)/6);
+  if(k==='arrowleft')G.charIdx=row*6+Math.max(0,col-1);
+  else if(k==='arrowright')G.charIdx=row*6+Math.min(5,col+1);
+  else if(k==='arrowup')G.charIdx=Math.max(0,row-1)*6+col;
+  else if(k==='arrowdown')G.charIdx=Math.min(2,row+1)*6+col;
+  else if(k==='enter'){if(isUnlocked(G.charIdx))G.mode='diff';}
+  else if(k==='escape')G.mode='mode';
+ }
  else if(G.mode==='levelup'&&['1','2','3'].includes(k))applyCard(+k-1);
  else if(G.mode==='shop'&&k==='enter')nextWave();
  else if((G.mode==='dead'||G.mode==='win')&&k==='enter')G.mode='menu';
@@ -34,6 +43,10 @@ CV.addEventListener('click',e=>{
  for(const b of G.buttons){
   if(mx>=b.x&&mx<=b.x+b.w&&my>=b.y&&my<=b.y+b.h){handleBtn(b.id);break;}
  }
+});
+CV.addEventListener('mousemove',e=>{
+ const r=CV.getBoundingClientRect();
+ G.mx=(e.clientX-r.left)*W/r.width;G.my=(e.clientY-r.top)*H/r.height;
 });
 function handleBtn(id){
  S.click();
