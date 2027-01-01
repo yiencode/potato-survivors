@@ -109,6 +109,7 @@ function loop(now){
  if(G.mode==='play'&&!G.paused){
   if(G.banner&&G.banner.t>0)G.banner.t-=dt;
   updateWave(dt);updatePlayer(dt);updateWeapons(dt);updateEnemies(dt);updateBullets(dt);
+  R3.frame(dt);
  }
  pollPads();
  draw();

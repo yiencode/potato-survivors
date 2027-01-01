@@ -42,10 +42,28 @@ function cam(){
  const p=G.player;
  return{x:clamp(p.x-W/2,0,AR.w-W),y:clamp(p.y-H/2,0,AR.h-H)};
 }
+function drawWorld3D(){
+ for(const e of G.enemies){
+  if(e.hp<e.maxhp){const s=R3.project(e.x,e.y,e.r*2+12);if(s)bar(s.x-14,s.y-5,28,4,e.hp,e.maxhp);}
+ }
+ CX.font='bold 13px sans-serif';CX.textAlign='center';
+ for(const tx of G.texts){
+  const s=R3.project(tx.x,tx.y-(0.7-tx.t)*30,30);
+  if(s){CX.fillStyle=tx.hurt?'#ff5252':tx.crit?'#ffd54a':'#fff';CX.globalAlpha=clamp(tx.t/.7,0,1);
+   CX.fillText((tx.crit?'暴击!':'')+tx.dmg,s.x,s.y);CX.globalAlpha=1;}
+ }
+ players().forEach((pl,i)=>{
+  if(i===0)return;
+  const s=R3.project(pl.x,pl.y,pl.r*2+30);
+  if(s)ct('P'+(i+1),s.x,s.y,13,['','#4fc3f7','#ffb74d','#aed581'][i]);
+ });
+ CX.textAlign='left';
+}
 function drawWorld(){
  const p=G.player,c=cam();
  CX.save();
  if(G.shake>0)CX.translate(rnd(-G.shake,G.shake),rnd(-G.shake,G.shake));
+ if(R3.active){drawWorld3D();CX.restore();return;}
  CX.translate(-c.x,-c.y);
  CX.fillStyle='#221f2e';CX.fillRect(c.x,c.y,W,H);
  const MP=MAPS[G.mapTheme||0]||MAPS[0];
@@ -234,7 +252,8 @@ function drawWorld(){
 }
 function drawVignette(){
  const p=G.player,c=cam();
- const sx=p.x-c.x,sy=p.y-c.y;
+ let sx=p.x-c.x,sy=p.y-c.y;
+ if(R3.active){const s=R3.project(p.x,p.y,14);if(s){sx=s.x;sy=s.y;}}
  const vg=CX.createRadialGradient(sx,sy,140,sx,sy,Math.max(W,H)*.72);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(.6,'rgba(8,6,16,.14)');vg.addColorStop(1,'rgba(8,6,16,.52)');
  CX.fillStyle=vg;CX.fillRect(0,0,W,H);
@@ -251,6 +270,7 @@ function draw(){
  G.buttons=[];
  const k=(typeof window!=='undefined'&&window.__SCALE)||1;
  CX.setTransform(k,0,0,k,0,0);
+ if(R3.active)CX.clearRect(0,0,W,H);
  if(G.mode==='menu')return drawMenu();
  if(G.mode==='mode')return drawModeSel();
  if(G.mode==='board')return drawBoard();

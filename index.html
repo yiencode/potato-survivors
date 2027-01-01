@@ -6,10 +6,14 @@
 <style>
 html,body{margin:0;height:100%;background:#0d0b12;overflow:hidden}
 canvas{display:block;width:100vw;height:100vh;object-fit:contain}
+#c3d{position:fixed;left:0;top:0;z-index:0;pointer-events:none;object-fit:fill}
+#c{position:relative;z-index:1}
 </style>
 </head>
 <body>
+<canvas id="c3d"></canvas>
 <canvas id="c" width="960" height="600"></canvas>
+<script src="vendor/three.min.js"></script>
 <script src="js/util.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/state.js"></script>
@@ -18,6 +22,7 @@ canvas{display:block;width:100vw;height:100vh;object-fit:contain}
 <script src="js/player.js"></script>
 <script src="js/shop.js"></script>
 <script src="js/render.js"></script>
+<script src="js/render3d.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/ui2.js"></script>
 <script src="js/main.js"></script>
