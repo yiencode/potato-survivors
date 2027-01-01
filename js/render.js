@@ -218,7 +218,8 @@ function drawWorld(){
   CX.strokeStyle='#4e342e';CX.lineWidth=1.6;
   CX.beginPath();CX.arc(0,3,4,.15*Math.PI,.85*Math.PI);CX.stroke();
   CX.restore();
-  if(pl!==G.player)ct('2P',pl.x,pl.y-pl.r-18,12,'#4fc3f7');
+  const pi=players().indexOf(pl);
+  if(pi>0)ct('P'+(pi+1),pl.x,pl.y-pl.r-18,12,['','#4fc3f7','#ffb74d','#aed581'][pi]);
   }
  }
  CX.font='bold 13px sans-serif';CX.textAlign='center';

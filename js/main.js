@@ -47,7 +47,7 @@ function handleBtn(id){
  else if(id==='codexNext')CODEX.page=Math.min(codexPages()-1,CODEX.page+1);
  else if(id==='backx')G.mode='menu';
  else if(id==='backm'||id==='backb')G.mode='menu';
- else if(id==='coop'){G.coopOn=!G.coopOn;}
+ else if(id==='pcount'){G.pcount=(G.pcount||1)%4+1;}
  else if(id==='backd')G.mode='mode';
  else if(id==='clearb'){REC.clearBoard();S.click();}
  else if(id==='cont'){if(SAVE.load())G.paused=false;else G.mode='menu';}

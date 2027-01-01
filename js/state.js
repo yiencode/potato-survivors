@@ -140,9 +140,11 @@ const SAVE={
  clear(){try{if(typeof localStorage!=='undefined')localStorage.removeItem(this.key);}catch(e){}},
  snapshot(){
   const s={v:1,mode:G.mode,wave:G.wave,waveT:G.waveT,kills:G.kills,endless:!!G.endless,
-   charIdx:G.charIdx,diffIdx:Math.max(0,DIFFS.indexOf(G.diff)),coop:!!G.coop,mapTheme:G.mapTheme||0,
+   charIdx:G.charIdx,diffIdx:Math.max(0,DIFFS.indexOf(G.diff)),pcount:G.pcount||1,mapTheme:G.mapTheme||0,
    player:JSON.parse(JSON.stringify(G.player)),
    player2:G.player2?JSON.parse(JSON.stringify(G.player2)):null,
+   player3:G.player3?JSON.parse(JSON.stringify(G.player3)):null,
+   player4:G.player4?JSON.parse(JSON.stringify(G.player4)):null,
    enemies:JSON.parse(JSON.stringify(G.enemies)),
    gems:JSON.parse(JSON.stringify(G.gems)),
    mats:JSON.parse(JSON.stringify(G.mats)),
@@ -162,9 +164,9 @@ const SAVE={
   try{s=JSON.parse((typeof localStorage!=='undefined'?localStorage.getItem(this.key):null)||'null');}catch(e){return false;}
   if(!s||s.v!==1)return false;
   G.mode=s.mode;G.wave=s.wave;G.waveT=s.waveT;G.kills=s.kills;G.endless=!!s.endless;
-  G.coop=!!s.coop;G.mapTheme=s.mapTheme||0;
+  G.pcount=s.pcount||1;G.mapTheme=s.mapTheme||0;
   G.charIdx=s.charIdx;G.diff=DIFFS[s.diffIdx]||DIFFS[1];
-  G.player=s.player;G.player2=s.player2||null;G.enemies=s.enemies;G.gems=s.gems;G.mats=s.mats;
+  G.player=s.player;G.player2=s.player2||null;G.player3=s.player3||null;G.player4=s.player4||null;G.enemies=s.enemies;G.gems=s.gems;G.mats=s.mats;
   G.bullets=s.bullets||[];G.ebullets=s.ebullets||[];
   G.spawnT=s.spawnT||1;G.bossSpawned=!!s.bossSpawned;
   G.texts=[];G.booms=[];G.cards=null;G.shake=0;
@@ -177,22 +179,23 @@ const SAVE={
  }
 };
 const G={mode:'menu',charIdx:0,kills:0,paused:false,buttons:[]};
+function mkPlayer(ci2,x,y,main){
+ const c2=CHARS[ci2];
+ return {x,y,r:14,hp:c2.hp,maxhp:c2.hp,msp:c2.spd,dmg:c2.dmg,as:c2.as,rng:c2.rng,crit:c2.crit,luck:c2.luck,regen:0,
+  armor:c2.armor||0,leech:c2.leech||0,pierce:0,magnet:0,matMul:main?(c2.matB||1):1,thorns:c2.thorns||0,bomb:c2.bomb||0,exec:0,xpMul:main?(c2.xpBonus||1):1,critMul:2,knock:c2.knock||0,dodge:c2.dodgeB||0,
+  level:1,xp:0,xpNext:6,mat:main?c2.mat:0,weapons:[{key:c2.start,cd:0,lv:1}],items:[],iframe:0,charIdx:ci2};
+}
 function newRun(ci,di,endless){
  const c=CHARS[ci];
  G.charIdx=ci;G.diff=DIFFS[di===undefined?1:di];G.endless=!!endless;
- G.coop=!!G.coopOn;
+ G.pcount=G.pcount||1;
  G.mapTheme=Math.floor(Math.random()*MAPS.length);
  G.mode='play';G.paused=false;G.wave=1;G.waveT=waveDuration();G.kills=0;G.bossSpawned=false;
- G.player={x:AR.w/2,y:AR.h/2,r:14,hp:c.hp,maxhp:c.hp,msp:c.spd,dmg:c.dmg,as:c.as,rng:c.rng,crit:c.crit,luck:c.luck,regen:0,
-  armor:c.armor||0,leech:c.leech||0,pierce:0,magnet:0,matMul:c.matB||1,thorns:c.thorns||0,bomb:c.bomb||0,exec:0,xpMul:c.xpBonus||1,critMul:2,knock:c.knock||0,dodge:c.dodgeB||0,
-  level:1,xp:0,xpNext:6,mat:c.mat,weapons:[{key:c.start,cd:0,lv:1}],items:[],iframe:0,charIdx:ci};
- G.player2=null;
- if(G.coop){
-  const ci2=(ci+1)%CHARS.length,c2=CHARS[ci2];
-  G.player2={x:AR.w/2+44,y:AR.h/2+30,r:14,hp:c2.hp,maxhp:c2.hp,msp:c2.spd,dmg:c2.dmg,as:c2.as,rng:c2.rng,crit:c2.crit,luck:c2.luck,regen:0,
-   armor:c2.armor||0,leech:c2.leech||0,pierce:0,magnet:0,matMul:1,thorns:c2.thorns||0,bomb:c2.bomb||0,exec:0,xpMul:1,critMul:2,knock:c2.knock||0,dodge:c2.dodgeB||0,
-   level:1,xp:0,xpNext:6,mat:0,weapons:[{key:c2.start,cd:0,lv:1}],items:[],iframe:0,charIdx:ci2};
- }
+ const chars=[ci,(ci+1)%CHARS.length,(ci+2)%CHARS.length,(ci+3)%CHARS.length];
+ G.player=mkPlayer(chars[0],AR.w/2,AR.h/2,true);
+ G.player2=G.pcount>=2?mkPlayer(chars[1],AR.w/2+44,AR.h/2+30):null;
+ G.player3=G.pcount>=3?mkPlayer(chars[2],AR.w/2-44,AR.h/2+30):null;
+ G.player4=G.pcount>=4?mkPlayer(chars[3],AR.w/2,AR.h/2+62):null;
  G.enemies=[];G.bullets=[];G.ebullets=[];G.gems=[];G.mats=[];G.texts=[];G.booms=[];G.spawnT=1;G.shake=0;G.cards=null;G.shop=null;G.banner={txt:'第 1 波 · '+MAPS[G.mapTheme].name,t:2.5};
 }
 function addBtn(id,x,y,w,h){G.buttons.push({id,x,y,w,h});}

@@ -1,5 +1,11 @@
 'use strict';
-function players(){return G.player2?[G.player,G.player2]:[G.player];}
+function players(){
+ const a=[G.player];
+ if(G.player2)a.push(G.player2);
+ if(G.player3)a.push(G.player3);
+ if(G.player4)a.push(G.player4);
+ return a;
+}
 function nearestP(x,y){
  let best=G.player,bd=1e9;
  for(const p of players()){if(p.hp<=0)continue;const d=dist(x,y,p.x,p.y);if(d<bd){bd=d;best=p;}}

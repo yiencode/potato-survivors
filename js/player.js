@@ -13,25 +13,28 @@ function activePads(){
  }catch(e){return[];}
 }
 function updatePlayer(dt){
- const p=G.player,p2=G.player2;
- const pads=activePads();
- for(const pl of[p,p2]){
-  if(!pl)continue;
+ const ps=players(),pads=activePads();
+ ps.forEach((pl,idx)=>{
   pl.iframe-=dt;
   if(pl.regen>0)pl.hp=Math.min(pl.maxhp,pl.hp+pl.regen*dt);
   let dx=0,dy=0;
-  if(pl===p){
+  if(idx===0){
    if(keys['w'])dy--;if(keys['s'])dy++;if(keys['a'])dx--;if(keys['d'])dx++;
-   if(!p2){if(keys['arrowup'])dy--;if(keys['arrowdown'])dy++;if(keys['arrowleft'])dx--;if(keys['arrowright'])dx++;}
-  }else{
+   if(ps.length===1){if(keys['arrowup'])dy--;if(keys['arrowdown'])dy++;if(keys['arrowleft'])dx--;if(keys['arrowright'])dx++;}
+  }else if(idx===1){
    if(keys['arrowup'])dy--;if(keys['arrowdown'])dy++;if(keys['arrowleft'])dx--;if(keys['arrowright'])dx++;
+  }else if(idx===2){
+   if(keys['i'])dy--;if(keys['k'])dy++;if(keys['j'])dx--;if(keys['l'])dx++;
+  }else{
+   if(keys['8'])dy--;if(keys['5'])dy++;if(keys['4'])dx--;if(keys['6'])dx++;
   }
-  const pad=p2?(pads[1]||pads[0]):pads[0];
+  const pad=pads[idx];
   if(pad){const v=padVec(pad);dx+=v.x;dy+=v.y;}
   if(dx||dy){const m=Math.hypot(dx,dy);pl.x+=dx/m*pl.msp*dt;pl.y+=dy/m*pl.msp*dt;}
   pl.moving=!!(dx||dy);
   pl.x=clamp(pl.x,pl.r,AR.w-pl.r);pl.y=clamp(pl.y,pl.r,AR.h-pl.r);
- }
+ });
+ const p=G.player;
  const mag=70+p.luck*15+p.magnet;
  for(const g of G.gems){
   const d=dist(g.x,g.y,p.x,p.y)||1;
@@ -61,7 +64,7 @@ function gainXP(v){
 function applyCard(i){
  if(!G.cards||!G.cards[i])return;
  G.cards[i].apply(G.player);
- if(G.player2)G.cards[i].apply(G.player2);
+ for(const pl of players())if(pl!==G.player)G.cards[i].apply(pl);
  G.cards=null;
  G.mode='play';
 }

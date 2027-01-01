@@ -138,11 +138,14 @@ function drawHUD(){
  ct(G.diff.emoji+' '+G.diff.name+'难度',W/2,46,12,'#8f89b0');
  ct('☠ '+G.kills,W-56,26,16,'#ef9a9a');
  if(G.endless)ct('♾ 无尽',W-60,46,12,'#b39ddb');
- if(G.player2){
-  bar(16,H-44,180,12,Math.max(0,G.player2.hp),G.player2.maxhp,'#4fc3f7');
+ const PC=['#4fc3f7','#ffb74d','#aed581'];
+ players().forEach((pl,i)=>{
+  if(i===0)return;
+  const yy=H-44-(i-1)*18;
+  bar(16,yy,180,12,Math.max(0,pl.hp),pl.maxhp,PC[i-1]);
   CX.fillStyle='#fff';CX.font='bold 10px sans-serif';
-  CX.fillText(G.player2.hp>0?'2P '+Math.ceil(G.player2.hp):'2P 倒地(下波复活)',22,H-35);
- }
+  CX.fillText('P'+(i+1)+' '+(pl.hp>0?Math.ceil(pl.hp):'倒地(下波复活)'),22,yy+9);
+ });
  drawWeaponBar();
  if(isBossWave()){
   const b=G.enemies.find(e=>e.boss);
