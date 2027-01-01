@@ -123,7 +123,7 @@ function loop(now){
   if(G.banner&&G.banner.t>0)G.banner.t-=dt;
   updateWave(dt);updatePlayer(dt);updateWeapons(dt);updateEnemies(dt);updateBullets(dt);
   R3.frame(dt);
- }
+ }else if(G.mode==='menu'&&R3.active)R3.menuFrame(now/1000);
  pollPads();
  draw();
  requestAnimationFrame(loop);

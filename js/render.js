@@ -50,6 +50,9 @@ function drawWorld3D(){
  for(const tx of G.texts){
   const s=R3.project(tx.x,tx.y-(0.7-tx.t)*30,30);
   if(s){CX.fillStyle=tx.hurt?'#ff5252':tx.crit?'#ffd54a':'#fff';CX.globalAlpha=clamp(tx.t/.7,0,1);
+   CX.font='bold 14px sans-serif';
+   CX.strokeStyle='rgba(20,14,8,.9)';CX.lineWidth=3;
+   CX.strokeText((tx.crit?'暴击!':'')+tx.dmg,s.x,s.y);
    CX.fillText((tx.crit?'暴击!':'')+tx.dmg,s.x,s.y);CX.globalAlpha=1;}
  }
  players().forEach((pl,i)=>{
@@ -244,6 +247,9 @@ function drawWorld(){
  for(const tx of G.texts){
   CX.fillStyle=tx.hurt?'#ff5252':tx.crit?'#ffd54a':'#fff';
   CX.globalAlpha=clamp(tx.t/.7,0,1);
+  CX.font='bold 14px sans-serif';
+  CX.strokeStyle='rgba(20,14,8,.9)';CX.lineWidth=3;
+  CX.strokeText((tx.crit?'暴击!':'')+tx.dmg,tx.x,tx.y-(0.7-tx.t)*30);
   CX.fillText((tx.crit?'暴击!':'')+tx.dmg,tx.x,tx.y-(0.7-tx.t)*30);
   CX.globalAlpha=1;
  }
@@ -280,7 +286,12 @@ function draw(){
  drawWorld();drawVignette();
  if(G.mode==='play'&&G.banner&&G.banner.t>0){
   CX.globalAlpha=clamp(G.banner.t,0,1);
-  ct(G.banner.txt,W/2,H/2-90,46,'#ffd54a');
+  const pop=clamp((2.5-G.banner.t)/.3,0,1),sc2=1.3-.3*pop;
+  CX.save();CX.translate(W/2,H/2-90);CX.scale(sc2,sc2);
+  CX.font='bold 46px sans-serif';CX.textAlign='center';
+  CX.strokeStyle='rgba(20,14,8,.85)';CX.lineWidth=7;CX.strokeText(G.banner.txt,0,0);
+  CX.fillStyle='#ffd54a';CX.fillText(G.banner.txt,0,0);
+  CX.restore();CX.textAlign='left';
   CX.globalAlpha=1;
  }
  drawHUD();

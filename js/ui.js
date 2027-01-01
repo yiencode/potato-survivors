@@ -121,19 +121,24 @@ function ct(s,x,y,size,col){
 }
 function drawHUD(){
  const p=G.player;
- bar(16,14,220,18,p.hp,p.maxhp);
+ rrect(12,10,46,46,10);
+ const hg=CX.createLinearGradient(12,10,58,56);hg.addColorStop(0,'#4a4468');hg.addColorStop(1,'#262239');
+ CX.fillStyle=hg;CX.fill();
+ CX.strokeStyle='#ffd54a';CX.lineWidth=2;rrect(13,11,44,44,9);CX.stroke();CX.lineWidth=1;
+ ct((CHARS[clamp(G.charIdx||0,0,17)]||{}).emoji||'🥔',35,44,26);
+ bar(64,14,190,18,p.hp,p.maxhp);
  CX.fillStyle='#fff';CX.font='12px sans-serif';
- CX.fillText(Math.ceil(p.hp)+' / '+p.maxhp,22,27);
- bar(16,38,220,7,p.xp,p.xpNext,'#69f0ae');
- rrect(14,52,84,22,11);CX.fillStyle='rgba(0,0,0,.5)';CX.fill();
- rrect(14.5,52.5,83,21,10);CX.strokeStyle='rgba(255,255,255,.2)';CX.stroke();
+ CX.fillText(Math.ceil(p.hp)+' / '+p.maxhp,70,27);
+ bar(64,38,190,7,p.xp,p.xpNext,'#69f0ae');
+ rrect(14,62,84,22,11);CX.fillStyle='rgba(0,0,0,.5)';CX.fill();
+ rrect(14.5,62.5,83,21,10);CX.strokeStyle='rgba(255,255,255,.2)';CX.stroke();
  CX.fillStyle='#fff';CX.font='bold 12px sans-serif';CX.textAlign='center';
- CX.fillText('Lv.'+p.level,56,67);CX.textAlign='left';
- rrect(106,52,92,22,11);CX.fillStyle='rgba(0,0,0,.5)';CX.fill();
- rrect(106.5,52.5,91,21,10);CX.strokeStyle='rgba(255,213,74,.4)';CX.stroke();
- drawCoin(120,63,8);
+ CX.fillText('Lv.'+p.level,56,77);CX.textAlign='left';
+ rrect(106,62,92,22,11);CX.fillStyle='rgba(0,0,0,.5)';CX.fill();
+ rrect(106.5,62.5,91,21,10);CX.strokeStyle='rgba(255,213,74,.4)';CX.stroke();
+ drawCoin(120,73,8);
  CX.fillStyle='#ffd54a';CX.font='bold 12px sans-serif';
- CX.fillText(String(p.mat),134,67);
+ CX.fillText(String(p.mat),134,77);
  ct(isBossWave()?(G.endless?'Boss 波 · 击杀Boss!':'最终波 · 击杀Boss!'):('第 '+G.wave+(G.endless?' 波':' / 5 波')+'   '+fmt(G.waveT)),W/2,26,18,'#ffd54a');
  ct(G.diff.emoji+' '+G.diff.name+'难度',W/2,46,12,'#8f89b0');
  ct('☠ '+G.kills,W-56,26,16,'#ef9a9a');
@@ -202,7 +207,7 @@ function drawPause(){
  ct('© 洲李子 · 版权所有',W/2,366,11,'#5b5470');
 }
 function drawMenu(){
- CX.fillStyle='#17141f';CX.fillRect(0,0,W,H);
+ CX.fillStyle='rgba(23,20,31,.82)';CX.fillRect(0,0,W,H);
  drawStars();
  ct('🥔 土豆幸存者',W/2,150,46,'#ffd54a');
  const mt=performance.now()/1000;

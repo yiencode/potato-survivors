@@ -5,8 +5,12 @@ function drawLevelUp(){
  G.cards.forEach((it,i)=>{
   const x=130+i*240,y=190,w=210,h=170;
   const rc=it.cost>=32?'#ffd54a':(it.cost>=24?'#ba68c8':'#69f0ae');
+  const gp=.5+.5*Math.sin(performance.now()/280+i*1.1);
+  CX.save();CX.shadowColor=rc;CX.shadowBlur=8+gp*16;
   CX.fillStyle='#262239';CX.fillRect(x,y,w,h);
-  CX.strokeStyle=rc;CX.strokeRect(x+.5,y+.5,w-1,h-1);
+  CX.restore();
+  CX.strokeStyle=rc;CX.lineWidth=2;CX.strokeRect(x+1,y+1,w-2,h-2);CX.lineWidth=1;
+  CX.fillStyle='rgba(255,255,255,'+(0.04+gp*0.05)+')';CX.fillRect(x+3,y+3,w-6,26);
   ct(rc===('#ffd54a')?'★ 稀有':(rc==='#ba68c8'?'◆ 精良':'● 普通'),x+w/2,y+24,11,rc);
   ct(it.emoji+' '+it.name,x+w/2,y+55,20,'#ffd54a');
   ct(it.desc,x+w/2,y+100,15,'#c9c4e8');
