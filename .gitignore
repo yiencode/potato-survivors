@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# 构建产物（可用 build.sh / build-single.mjs / dotnet publish 重新生成）
+dist/
+win/bin/
+win/obj/
+win/publish/
+macos/*.app/
