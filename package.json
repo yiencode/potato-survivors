@@ -1,0 +1,14 @@
+{
+  "name": "potato-survivors",
+  "version": "1.0.0",
+  "description": "土豆幸存者 — 受《土豆兄弟》启发的轻量 Roguelite 割草生存游戏",
+  "author": "洲李子",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "build:web": "bun build-single.mjs",
+    "build:mac": "sh macos/build.sh",
+    "build:win": "cd win && dotnet publish -c Release -o publish",
+    "build:all": "bun build-single.mjs && sh macos/build.sh"
+  }
+}
