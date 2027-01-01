@@ -1,16 +1,37 @@
 'use strict';
+function padVec(gp){
+ let x=(gp.axes&&gp.axes[0])||0,y=(gp.axes&&gp.axes[1])||0;
+ const b=i=>gp.buttons&&gp.buttons[i]&&gp.buttons[i].pressed;
+ if(b(14))x=-1;if(b(15))x=1;if(b(12))y=-1;if(b(13))y=1;
+ if(Math.hypot(x,y)<.25){x=0;y=0;}
+ return{x,y};
+}
+function activePads(){
+ try{
+  const gs=(typeof navigator!=='undefined'&&navigator.getGamepads)?navigator.getGamepads():[];
+  return Array.from(gs).filter(g=>g&&g.connected);
+ }catch(e){return[];}
+}
 function updatePlayer(dt){
- const p=G.player;
- p.iframe-=dt;
- if(p.regen>0)p.hp=Math.min(p.maxhp,p.hp+p.regen*dt);
- let dx=0,dy=0;
- if(keys['w']||keys['arrowup'])dy--;
- if(keys['s']||keys['arrowdown'])dy++;
- if(keys['a']||keys['arrowleft'])dx--;
- if(keys['d']||keys['arrowright'])dx++;
- if(dx||dy){const m=Math.hypot(dx,dy);p.x+=dx/m*p.msp*dt;p.y+=dy/m*p.msp*dt;}
- p.moving=!!(dx||dy);
- p.x=clamp(p.x,p.r,AR.w-p.r);p.y=clamp(p.y,p.r,AR.h-p.r);
+ const p=G.player,p2=G.player2;
+ const pads=activePads();
+ for(const pl of[p,p2]){
+  if(!pl)continue;
+  pl.iframe-=dt;
+  if(pl.regen>0)pl.hp=Math.min(pl.maxhp,pl.hp+pl.regen*dt);
+  let dx=0,dy=0;
+  if(pl===p){
+   if(keys['w'])dy--;if(keys['s'])dy++;if(keys['a'])dx--;if(keys['d'])dx++;
+   if(!p2){if(keys['arrowup'])dy--;if(keys['arrowdown'])dy++;if(keys['arrowleft'])dx--;if(keys['arrowright'])dx++;}
+  }else{
+   if(keys['arrowup'])dy--;if(keys['arrowdown'])dy++;if(keys['arrowleft'])dx--;if(keys['arrowright'])dx++;
+  }
+  const pad=p2?(pads[1]||pads[0]):pads[0];
+  if(pad){const v=padVec(pad);dx+=v.x;dy+=v.y;}
+  if(dx||dy){const m=Math.hypot(dx,dy);pl.x+=dx/m*pl.msp*dt;pl.y+=dy/m*pl.msp*dt;}
+  pl.moving=!!(dx||dy);
+  pl.x=clamp(pl.x,pl.r,AR.w-pl.r);pl.y=clamp(pl.y,pl.r,AR.h-pl.r);
+ }
  const mag=70+p.luck*15+p.magnet;
  for(const g of G.gems){
   const d=dist(g.x,g.y,p.x,p.y)||1;
@@ -40,6 +61,7 @@ function gainXP(v){
 function applyCard(i){
  if(!G.cards||!G.cards[i])return;
  G.cards[i].apply(G.player);
+ if(G.player2)G.cards[i].apply(G.player2);
  G.cards=null;
  G.mode='play';
 }

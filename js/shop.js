@@ -45,9 +45,12 @@ function nextWave(){
  G.wave++;G.waveT=isBossWave()?0:waveDuration();G.bossSpawned=false;
  G.banner={txt:isBossWave()?'⚔ Boss 波!':'第 '+G.wave+' 波',t:2};
  G.enemies=[];G.bullets=[];G.ebullets=[];G.spawnT=1;
+ for(const pl of players()){
+  if(pl.hp<=0){pl.hp=Math.ceil(pl.maxhp*.5);G.texts.push({x:pl.x,y:pl.y-24,dmg:'复活!',t:1});}
+  else if(pl.hp<pl.maxhp){pl.hp=pl.maxhp;}
+ }
  const p=G.player;
  if(p.hp<p.maxhp){
-  p.hp=p.maxhp;
   G.texts.push({x:p.x,y:p.y-24,dmg:'回满血!',t:1});
   S.heal();
  }

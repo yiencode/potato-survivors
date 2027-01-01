@@ -45,6 +45,7 @@ function btn(id,x,y,w,h,label,col){
 function drawEnemy(e,t,p){
  const r=e.r,fl=e.flash>0;
  CX.save();CX.translate(e.x,e.y);
+ if(e.phasing)CX.globalAlpha=.45;
  CX.fillStyle='rgba(0,0,0,.28)';
  CX.beginPath();CX.ellipse(0,r+3,r*.75,r*.25,0,0,TAU);CX.fill();
  const sq=1+Math.sin(t*7+e.x*.07)*.05;
@@ -55,6 +56,7 @@ function drawEnemy(e,t,p){
  g.addColorStop(0,'rgba(255,255,255,.45)');g.addColorStop(.5,'rgba(255,255,255,.08)');g.addColorStop(1,'rgba(0,0,0,.22)');
  CX.fillStyle=g;CX.beginPath();CX.arc(0,0,r,0,TAU);CX.fill();
  CX.strokeStyle='rgba(0,0,0,.35)';CX.stroke();
+ if(e.elite){CX.strokeStyle='#ffd54a';CX.lineWidth=2.5;CX.beginPath();CX.arc(0,0,r+3,0,TAU);CX.stroke();CX.lineWidth=1;}
  const a=Math.atan2(p.y-e.y,p.x-e.x),ex=Math.cos(a)*r*.14,ey=Math.sin(a)*r*.14;
  const eye=(dx,s2)=>{
   CX.fillStyle='#fff';CX.beginPath();CX.arc(dx,-r*.12,s2,0,TAU);CX.fill();
@@ -90,6 +92,17 @@ function drawEnemy(e,t,p){
   CX.fillStyle='#fff';CX.beginPath();CX.arc(ex*.4,ey*.4,r*.42,0,TAU);CX.fill();
   CX.strokeStyle='#880e4f';CX.lineWidth=2;CX.beginPath();CX.arc(ex*.4,ey*.4,r*.42,0,TAU);CX.stroke();CX.lineWidth=1;
   CX.fillStyle='#880e4f';CX.beginPath();CX.arc(ex*.6,ey*.6,r*.16,0,TAU);CX.fill();
+ }else if(ty==='charger'){
+  eye(-r*.3,r*.2);eye(r*.3,r*.2);
+  CX.fillStyle='#d84315';
+  CX.beginPath();CX.moveTo(-r*.5,-r*.55);CX.lineTo(-r*.75,-r*1.05);CX.lineTo(-r*.15,-r*.7);CX.closePath();CX.fill();
+  CX.beginPath();CX.moveTo(r*.5,-r*.55);CX.lineTo(r*.75,-r*1.05);CX.lineTo(r*.15,-r*.7);CX.closePath();CX.fill();
+ }else if(ty==='healer'){
+  eye(-r*.3,r*.2);eye(r*.3,r*.2);
+  CX.fillStyle='#fff';CX.fillRect(-2.5,r*.15,5,12);CX.fillRect(-6,r*.15+3.5,12,5);
+ }else if(ty==='ghost'){
+  eye(-r*.3,r*.15);eye(r*.3,r*.15);
+  CX.fillStyle='rgba(255,255,255,.7)';CX.beginPath();CX.arc(0,r*.45,r*.25,0,Math.PI);CX.fill();
  }else if(e.boss){
   eye(-r*.35,r*.2);eye(r*.35,r*.2);
   CX.fillStyle='#ffd54a';
@@ -125,6 +138,11 @@ function drawHUD(){
  ct(G.diff.emoji+' '+G.diff.name+'难度',W/2,46,12,'#8f89b0');
  ct('☠ '+G.kills,W-56,26,16,'#ef9a9a');
  if(G.endless)ct('♾ 无尽',W-60,46,12,'#b39ddb');
+ if(G.player2){
+  bar(16,H-44,180,12,Math.max(0,G.player2.hp),G.player2.maxhp,'#4fc3f7');
+  CX.fillStyle='#fff';CX.font='bold 10px sans-serif';
+  CX.fillText(G.player2.hp>0?'2P '+Math.ceil(G.player2.hp):'2P 倒地(下波复活)',22,H-35);
+ }
  drawWeaponBar();
  if(isBossWave()){
   const b=G.enemies.find(e=>e.boss);
@@ -201,18 +219,20 @@ function drawCharSelect(){
  CX.fillStyle='#17141f';CX.fillRect(0,0,W,H);
  ct('选择你的土豆',W/2,34,26,'#ffd54a');
  CHARS.forEach((c,i)=>{
-  const x=6+(i%4)*240,y=52+Math.floor(i/4)*136,w=228,h=124;
+  const x=6+(i%6)*158,y=52+Math.floor(i/6)*176,w=150,h=162;
+  const un=isUnlocked(i);
   CX.fillStyle='#262239';CX.fillRect(x,y,w,h);
-  CX.strokeStyle=isUnlocked(i)?'#5b54a0':'#3a3550';CX.strokeRect(x+.5,y+.5,w-1,h-1);
-  ct(c.emoji,x+30,y+50,32);
-  ct(c.name,x+138,y+36,15,'#ffd54a');
-  ct(c.desc,x+138,y+58,11,'#c9c4e8');
-  ct('生命'+c.hp+'  移速'+c.spd,x+138,y+78,10,'#8f89b0');
-  if(isUnlocked(i)){
-   btn('char'+i,x+152,y+h-32,64,24,'选择');
+  CX.strokeStyle=un?'#5b54a0':'#3a3550';CX.strokeRect(x+.5,y+.5,w-1,h-1);
+  ct(c.emoji,x+w/2,y+44,32);
+  ct(c.name,x+w/2,y+74,14,'#ffd54a');
+  ct(c.desc,x+w/2,y+96,10,'#c9c4e8');
+  ct('生命'+c.hp+' 移速'+c.spd,x+w/2,y+114,10,'#8f89b0');
+  if(un){
+   btn('char'+i,x+25,y+h-34,100,26,'选择');
   }else{
    CX.fillStyle='rgba(12,10,20,.78)';CX.fillRect(x+1,y+1,w-2,h-2);
-   ct('🔒 '+c.utxt,x+w/2,y+h/2+5,13,'#ffd54a');
+   ct('🔒',x+w/2,y+60,26);
+   ct(c.utxt,x+w/2,y+100,11,'#ffd54a');
   }
  });
 }

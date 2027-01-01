@@ -1,4 +1,10 @@
 'use strict';
+function players(){return G.player2?[G.player,G.player2]:[G.player];}
+function nearestP(x,y){
+ let best=G.player,bd=1e9;
+ for(const p of players()){if(p.hp<=0)continue;const d=dist(x,y,p.x,p.y);if(d<bd){bd=d;best=p;}}
+ return best;
+}
 function hurtEnemy(e,dmg){
  const p=G.player;
  const crit=Math.random()*100<p.crit;
@@ -19,7 +25,8 @@ function killEnemy(e){
  }
  if(e.bomb){
   G.booms.push({x:e.x,y:e.y,r:85,t:.35});
-  if(dist(e.x,e.y,p.x,p.y)<85)hurtPlayer(e.dmg*2);
+  const bp=nearestP(e.x,e.y);
+  if(dist(e.x,e.y,bp.x,bp.y)<85)hurtP(bp,e.dmg*2);
  }
  G.gems.push({x:e.x,y:e.y,v:e.xp});
  const n=e.boss?6:ri(1,2);
@@ -29,8 +36,8 @@ function killEnemy(e){
  e.boss?S.bossKill():S.kill();
  if(e.boss){if(G.endless)endWave();else G.mode='win';}
 }
-function hurtPlayer(dmg,src){
- const p=G.player;
+function hurtPlayer(dmg,src){hurtP(G.player,dmg,src);}
+function hurtP(p,dmg,src){
  if(p.iframe>0)return;
  if(p.dodge>0&&Math.random()<p.dodge){
   G.texts.push({x:p.x,y:p.y-20,dmg:'闪避!',t:.7});
@@ -41,10 +48,14 @@ function hurtPlayer(dmg,src){
  G.texts.push({x:p.x,y:p.y-20,dmg:Math.round(dmg),t:.7,hurt:true});
  S.hurt();
  if(p.thorns>0&&src&&!src.dead)hurtEnemy(src,p.thorns);
- if(p.hp<=0){p.hp=0;G.mode='dead';S.lose();}
+ if(p.hp<=0){
+  p.hp=0;
+  if(G.player2&&players().some(q=>q!==p&&q.hp>0))G.texts.push({x:p.x,y:p.y-36,dmg:'倒地! 下一波复活',t:1.2});
+  else{G.mode='dead';S.lose();}
+ }
 }
 function updateWeapons(dt){
- const p=G.player;
+ for(const p of players()){
  for(const w of p.weapons){
   const def=WEAPONS[w.key];
   if(def.kind!=='gun')continue;
@@ -65,12 +76,14 @@ function updateWeapons(dt){
   }
   S.shot(def.key);
  }
+ }
 }
 function updateBullets(dt){
  const p=G.player;
  for(const b of G.bullets){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   for(const e of G.enemies){
+   if(e.phasing)continue;
    if(!e.dead&&!b.hit.includes(e)&&dist(b.x,b.y,e.x,e.y)<e.r+4){
     b.hit.push(e);
     if(b.aoe>0){
@@ -87,7 +100,8 @@ function updateBullets(dt){
  G.bullets=G.bullets.filter(b=>b.life>0);
  for(const b of G.ebullets){
   b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
-  if(dist(b.x,b.y,p.x,p.y)<p.r+4&&p.iframe<=0){b.life=0;hurtPlayer(b.dmg);}
+  const tp=nearestP(b.x,b.y);
+  if(dist(b.x,b.y,tp.x,tp.y)<tp.r+4&&tp.iframe<=0){b.life=0;hurtP(tp,b.dmg);}
  }
  G.ebullets=G.ebullets.filter(b=>b.life>0);
  for(const b of G.booms)b.t-=dt;

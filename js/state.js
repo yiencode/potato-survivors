@@ -18,6 +18,8 @@ const CHARS=[
  {name:'法师土豆',emoji:'🧙',desc:'+30%经验 +10%暴击',hp:24,spd:170,dmg:0,as:0,rng:0,crit:10,luck:0,mat:0,start:'pistol',xpBonus:.3,unlock:{k:'bestDiff',v:2},utxt:'困难难度获胜解锁'},
  {name:'幽灵土豆',emoji:'👻',desc:'+15%闪避 高速',hp:24,spd:200,dmg:0,as:0,rng:0,crit:5,luck:0,mat:0,start:'pistol',dodgeB:.15,unlock:{k:'bestDiff',v:3},utxt:'噩梦难度获胜解锁'},
  {name:'赌徒土豆',emoji:'🎲',desc:'30%暴击 20幸运 很脆',hp:20,spd:175,dmg:0,as:0,rng:0,crit:30,luck:20,mat:0,start:'pistol',unlock:{k:'runs',v:20},utxt:'累计20局解锁'},
+ {name:'绅士土豆',emoji:'🎩',desc:'材料获取+50%',hp:28,spd:165,dmg:0,as:0,rng:0,crit:5,luck:5,mat:0,start:'pistol',matB:1.5,unlock:{k:'runs',v:15},utxt:'累计15局解锁'},
+ {name:'龙土豆',emoji:'🐉',desc:'+15%伤害 +15减伤',hp:38,spd:150,dmg:15,as:0,rng:0,crit:5,luck:0,mat:0,start:'pistol',armor:15,unlock:{k:'totalKills',v:2000},utxt:'累计2000击杀解锁'},
 ];
 function isUnlocked(ci){
  const c=CHARS[ci];
@@ -38,6 +40,8 @@ const WEAPONS={
  crossbow:{name:'弩炮',emoji:'🏹',cost:38,cd:.75,dmg:16,bs:620,count:1,spread:0,range:460,pierce:4,color:'#a1887f',kind:'gun',desc:'穿透4个敌人'},
  mortar:{name:'迫击炮',emoji:'💣',cost:52,cd:1.9,dmg:38,bs:230,count:1,spread:.02,range:420,aoe:95,color:'#8d6e63',kind:'gun',desc:'超大范围爆炸'},
  guitar:{name:'吉他',emoji:'🎸',cost:40,cd:.8,dmg:5,bs:450,count:7,spread:.8,range:320,color:'#f06292',kind:'gun',desc:'七音符扇形弹幕'},
+ thunder:{name:'雷霆法杖',emoji:'⚡',cost:44,cd:.35,dmg:8,bs:700,count:1,spread:0,range:440,pierce:2,color:'#fff59d',kind:'gun',desc:'高速闪电穿透弹'},
+ burst:{name:'螺栓步枪',emoji:'🔩',cost:36,cd:.6,dmg:5,bs:480,count:3,spread:.14,range:360,color:'#b0bec5',kind:'gun',desc:'三连发步枪'},
 };
 const ITEMS=[
  {name:'辣椒粉',emoji:'🌶️',desc:'+15% 伤害',cost:22,apply:p=>p.dmg+=15},
@@ -75,6 +79,9 @@ const ITEMS=[
  {name:'狂人徽记',emoji:'⚔️',desc:'+20%伤害 -5减伤',cost:28,apply:p=>{p.dmg+=20;p.armor=Math.max(0,p.armor-5);}},
  {name:'冰霜之牙',emoji:'❄️',desc:'+1穿透 +10%伤害',cost:34,apply:p=>{p.pierce+=1;p.dmg+=10;}},
  {name:'月光护符',emoji:'🌙',desc:'+1回血/秒 +10%移速',cost:30,apply:p=>{p.regen+=1;p.msp*=1.1;}},
+ {name:'烤鸡',emoji:'🍖',desc:'回满血 +15最大生命',cost:30,apply:p=>{p.maxhp+=15;p.hp=p.maxhp;}},
+ {name:'陷阱工具包',emoji:'🧨',desc:'蒺棘+15',cost:24,apply:p=>p.thorns+=15},
+ {name:'王者之冠',emoji:'👑',desc:'材料+50% 幸运+10',cost:40,apply:p=>{p.matMul+=.5;p.luck+=10;}},
 ];
 const ETYPES={
  grunt:{r:12,hp:14,spd:72,dmg:5,color:'#e57373',mat:1,xp:1},
@@ -84,9 +91,17 @@ const ETYPES={
  splitter:{r:14,hp:26,spd:60,dmg:6,color:'#4dd0e1',mat:2,xp:2,split:true},
  bomber:{r:11,hp:10,spd:115,dmg:4,color:'#ffb74d',mat:2,xp:2,bomb:true},
  sniper:{r:11,hp:16,spd:40,dmg:12,color:'#f06292',mat:2,xp:2,ranged:true,sniper:true},
+ charger:{r:13,hp:30,spd:60,dmg:9,color:'#ff8a65',mat:2,xp:2},
+ healer:{r:13,hp:38,spd:48,dmg:3,color:'#aed581',mat:3,xp:3},
+ ghost:{r:11,hp:18,spd:115,dmg:5,color:'#b0bec5',mat:2,xp:2},
  boss:{r:36,hp:950,spd:52,dmg:15,color:'#7e57c2',mat:30,xp:25,boss:true},
 };
 const WAVES=[35,40,45,50,0];
+const MAPS=[
+ {name:'石砖地牢',tile:['#2e2b4e','#2a2746','#26233e','#322f56','#221f36'],wall:'#4a4468',patch:['#20301f','#33271a','#1e2440']},
+ {name:'幽绿草原',tile:['#243a2a','#203525','#1d3024','#28402c','#1a2c1e'],wall:'#4a7a52',patch:['#2c4a30','#3a4a20','#1e3a2c']},
+ {name:'熔岩洞窟',tile:['#3a2426','#332022','#2c1b1d','#40282a','#261618'],wall:'#8a4a3a',patch:['#4a2a1a','#5a3020','#3a1e14']}
+];
 const DIFFS=[
  {name:'轻松',emoji:'🌱',desc:'敌人更弱，刷新更慢，材料+25%',hp:.75,dmg:.7,spawn:1.25,mat:1.25,color:'#69f0ae'},
  {name:'普通',emoji:'⚔️',desc:'标准体验，不增不减',hp:1,dmg:1,spawn:1,mat:1,color:'#ffd54a'},
@@ -125,8 +140,9 @@ const SAVE={
  clear(){try{if(typeof localStorage!=='undefined')localStorage.removeItem(this.key);}catch(e){}},
  snapshot(){
   const s={v:1,mode:G.mode,wave:G.wave,waveT:G.waveT,kills:G.kills,endless:!!G.endless,
-   charIdx:G.charIdx,diffIdx:Math.max(0,DIFFS.indexOf(G.diff)),
+   charIdx:G.charIdx,diffIdx:Math.max(0,DIFFS.indexOf(G.diff)),coop:!!G.coop,mapTheme:G.mapTheme||0,
    player:JSON.parse(JSON.stringify(G.player)),
+   player2:G.player2?JSON.parse(JSON.stringify(G.player2)):null,
    enemies:JSON.parse(JSON.stringify(G.enemies)),
    gems:JSON.parse(JSON.stringify(G.gems)),
    mats:JSON.parse(JSON.stringify(G.mats)),
@@ -146,8 +162,9 @@ const SAVE={
   try{s=JSON.parse((typeof localStorage!=='undefined'?localStorage.getItem(this.key):null)||'null');}catch(e){return false;}
   if(!s||s.v!==1)return false;
   G.mode=s.mode;G.wave=s.wave;G.waveT=s.waveT;G.kills=s.kills;G.endless=!!s.endless;
+  G.coop=!!s.coop;G.mapTheme=s.mapTheme||0;
   G.charIdx=s.charIdx;G.diff=DIFFS[s.diffIdx]||DIFFS[1];
-  G.player=s.player;G.enemies=s.enemies;G.gems=s.gems;G.mats=s.mats;
+  G.player=s.player;G.player2=s.player2||null;G.enemies=s.enemies;G.gems=s.gems;G.mats=s.mats;
   G.bullets=s.bullets||[];G.ebullets=s.ebullets||[];
   G.spawnT=s.spawnT||1;G.bossSpawned=!!s.bossSpawned;
   G.texts=[];G.booms=[];G.cards=null;G.shake=0;
@@ -163,10 +180,19 @@ const G={mode:'menu',charIdx:0,kills:0,paused:false,buttons:[]};
 function newRun(ci,di,endless){
  const c=CHARS[ci];
  G.charIdx=ci;G.diff=DIFFS[di===undefined?1:di];G.endless=!!endless;
+ G.coop=!!G.coopOn;
+ G.mapTheme=Math.floor(Math.random()*MAPS.length);
  G.mode='play';G.paused=false;G.wave=1;G.waveT=waveDuration();G.kills=0;G.bossSpawned=false;
  G.player={x:AR.w/2,y:AR.h/2,r:14,hp:c.hp,maxhp:c.hp,msp:c.spd,dmg:c.dmg,as:c.as,rng:c.rng,crit:c.crit,luck:c.luck,regen:0,
-  armor:c.armor||0,leech:c.leech||0,pierce:0,magnet:0,matMul:1,thorns:c.thorns||0,bomb:c.bomb||0,exec:0,xpMul:c.xpBonus||1,critMul:2,knock:c.knock||0,dodge:c.dodgeB||0,
-  level:1,xp:0,xpNext:6,mat:c.mat,weapons:[{key:c.start,cd:0,lv:1}],items:[],iframe:0};
- G.enemies=[];G.bullets=[];G.ebullets=[];G.gems=[];G.mats=[];G.texts=[];G.booms=[];G.spawnT=1;G.shake=0;G.cards=null;G.shop=null;G.banner={txt:'第 1 波',t:2};
+  armor:c.armor||0,leech:c.leech||0,pierce:0,magnet:0,matMul:c.matB||1,thorns:c.thorns||0,bomb:c.bomb||0,exec:0,xpMul:c.xpBonus||1,critMul:2,knock:c.knock||0,dodge:c.dodgeB||0,
+  level:1,xp:0,xpNext:6,mat:c.mat,weapons:[{key:c.start,cd:0,lv:1}],items:[],iframe:0,charIdx:ci};
+ G.player2=null;
+ if(G.coop){
+  const ci2=(ci+1)%CHARS.length,c2=CHARS[ci2];
+  G.player2={x:AR.w/2+44,y:AR.h/2+30,r:14,hp:c2.hp,maxhp:c2.hp,msp:c2.spd,dmg:c2.dmg,as:c2.as,rng:c2.rng,crit:c2.crit,luck:c2.luck,regen:0,
+   armor:c2.armor||0,leech:c2.leech||0,pierce:0,magnet:0,matMul:1,thorns:c2.thorns||0,bomb:c2.bomb||0,exec:0,xpMul:1,critMul:2,knock:c2.knock||0,dodge:c2.dodgeB||0,
+   level:1,xp:0,xpNext:6,mat:0,weapons:[{key:c2.start,cd:0,lv:1}],items:[],iframe:0,charIdx:ci2};
+ }
+ G.enemies=[];G.bullets=[];G.ebullets=[];G.gems=[];G.mats=[];G.texts=[];G.booms=[];G.spawnT=1;G.shake=0;G.cards=null;G.shop=null;G.banner={txt:'第 1 波 · '+MAPS[G.mapTheme].name,t:2.5};
 }
 function addBtn(id,x,y,w,h){G.buttons.push({id,x,y,w,h});}

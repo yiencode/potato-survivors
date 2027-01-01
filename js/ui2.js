@@ -80,7 +80,9 @@ function drawModeSel(){
  ct('Boss每5波来袭',W/2+115,290,14,'#c9c4e8');
  ct('怪越来越多，冲分数',W/2+115,314,14,'#c9c4e8');
  btn('mode1',W/2+30,340,170,44,'无尽 · 挑战极限','#6a1b9a');
- btn('backm',W/2-90,450,180,40,'返回','#333');
+ btn('coop',W/2-100,416,200,36,'👥 双人同屏: '+(G.coopOn?'开':'关'),G.coopOn?'#2e7d32':'#333');
+ ct('双人: P1用WASD，P2用方向键，或各用一个手柄',W/2,468,11,'#8f89b0');
+ btn('backm',W/2-90,486,180,36,'返回','#333');
 }
 function drawBoard(){
  CX.fillStyle='#17141f';CX.fillRect(0,0,W,H);
@@ -116,8 +118,8 @@ function drawBoard(){
  ct('© 洲李子 · 版权所有',W/2,588,11,'#5b5470');
 }
 const CODEX={tab:0,page:0};
-const ENAMES={grunt:'小卒',runner:'疾跑者',tank:'坦克',shooter:'射手',splitter:'分裂者',bomber:'自爆者',sniper:'狙击者',boss:'土豆之王'};
-const EDESC={grunt:'基础的近战敌人',runner:'速度快但脆弱',tank:'慢但血厚伤害高',shooter:'远程攻击你',splitter:'死后分裂成两个',bomber:'靠近你时爆炸',sniper:'远程高伤狙击',boss:'波次末期的霸主'};
+const ENAMES={grunt:'小卒',runner:'疾跑者',tank:'坦克',shooter:'射手',splitter:'分裂者',bomber:'自爆者',sniper:'狙击者',charger:'冲撞者',healer:'治疗者',ghost:'幽灵',boss:'土豆之王'};
+const EDESC={grunt:'基础的近战敌人',runner:'速度快但脆弱',tank:'慢但血厚伤害高',shooter:'远程攻击你',splitter:'死后分裂成两个',bomber:'靠近你时爆炸',sniper:'远程高伤狙击',charger:'蓄力后猛冲撞你',healer:'治疗周围敌人',ghost:'周期虚化，子弹穿透',boss:'波次末期的霸主'};
 function codexPages(){
  const n=[CHARS.length,Object.keys(WEAPONS).length,ITEMS.length,Object.keys(ETYPES).length][CODEX.tab];
  return Math.max(1,Math.ceil(n/12));

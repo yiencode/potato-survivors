@@ -47,6 +47,7 @@ function handleBtn(id){
  else if(id==='codexNext')CODEX.page=Math.min(codexPages()-1,CODEX.page+1);
  else if(id==='backx')G.mode='menu';
  else if(id==='backm'||id==='backb')G.mode='menu';
+ else if(id==='coop'){G.coopOn=!G.coopOn;}
  else if(id==='backd')G.mode='mode';
  else if(id==='clearb'){REC.clearBoard();S.click();}
  else if(id==='cont'){if(SAVE.load())G.paused=false;else G.mode='menu';}
@@ -59,6 +60,24 @@ function handleBtn(id){
  else if(id==='reroll')rerollShop();
  else if(id==='next')nextWave();
  else if(id==='menu')G.mode='menu';
+}
+function padConfirm(){
+ if(G.paused){G.paused=false;AU.resume();return;}
+ if(G.mode==='menu')G.mode='mode';
+ else if(G.mode==='shop')nextWave();
+ else if(G.mode==='levelup')applyCard(0);
+ else if(G.mode==='dead'||G.mode==='win')G.mode='menu';
+}
+function pollPads(){
+ G.padPrev=G.padPrev||[];
+ const pads=activePads();
+ pads.forEach((gp,i)=>{
+  const a=!!(gp.buttons[0]&&gp.buttons[0].pressed),st=!!(gp.buttons[9]&&gp.buttons[9].pressed);
+  const pv=G.padPrev[i]||{};
+  if(a&&!pv.a)padConfirm();
+  if(st&&!pv.st&&G.mode==='play'){G.paused=!G.paused;G.paused?AU.suspend():AU.resume();S.click();}
+  G.padPrev[i]={a,st};
+ });
 }
 let last=performance.now();
 let prevMode=G.mode;
@@ -91,6 +110,7 @@ function loop(now){
   if(G.banner&&G.banner.t>0)G.banner.t-=dt;
   updateWave(dt);updatePlayer(dt);updateWeapons(dt);updateEnemies(dt);updateBullets(dt);
  }
+ pollPads();
  draw();
  requestAnimationFrame(loop);
 }
